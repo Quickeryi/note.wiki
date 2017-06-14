@@ -20,7 +20,50 @@
   3）邮件服务器&其他
    > 这里就不深入讨论了，自己也不是特别熟悉
 
+* **Nginx配置**
+  > 一切基于配置
+
+  Nginx配置的配置项非常多，它所有的功能都是基于配置文件的，除了本身支持的配置之外，还可以下载第三方模块（也可以自己编写模块）要查看ngnix详细的配置，可以参考[这里](http://div.io/topic/1395)，下面主要讲一下几个主要功能的配置（简单）：
+  1）压缩模块：设置是否开启gzip压缩，文档查看[这里](http://nginx.org/en/docs/http/ngx_http_gzip_module.html)
+    ```bash
+    # 是否开启
+    gzip on|off;
+    # gzip on => Reponse Headers: Content-Encodeing: gzip;
+
+    # 还有许多其他高级配置项，可以参考文档
+    ```
+     
+  2）缓存模块：设置具体文件的缓存策略，可以参考[这里](http://www.cnblogs.com/Mwsoft/p/6272756.html)  
+    ```bash
+    location /regexp/# 此处设置正则匹配或者绝对uri {
+      expires 30s; # 缓存时间
+      # ....
+    } # => Reponse Headers: Cache-Control:max-age=30
+    ```
+
+  3）负载均衡：一般反向代理服务器都会设置负载均衡任务
+    ```bash
+    # 设置反向代理
+    location / {
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-NginX-Proxy true;
+      # 代理的地址
+      proxy_pass http://any-name; # 下面的负载均衡模块名
+      proxy_redirect off;
+    }    
+
+    # 设置负载均衡 upstram 模块
+    upstream any-name {
+       server 127.0.0.1:3000 weight=1; # weight表示权重，数值越大，表示被分配到这个server的几率越大
+       ....
+    }    
+    ```
+
 ## 课外阅读
 * [正向代理、反向代理、透明代理](http://github.thinkingbar.com/reverseProxy/)
 * [ngnix note book](https://aceld.gitbooks.io/nginx-zh/content/12_nginxyou_shi.html)
+* [ngnix官方文档](http://nginx.org/en/docs/)
+* [nginx做负载均衡器以及proxy缓存配置](http://seanlook.com/2015/06/02/nginx-cache-check/)
 
